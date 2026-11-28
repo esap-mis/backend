@@ -1,40 +1,25 @@
-FROM eclipse-temurin:21 as app-build
-ENV RELEASE=21
-
+FROM eclipse-temurin:25 AS app-build
+ENV RELEASE=25
 
 WORKDIR /opt/build
 COPY ./build/libs/*.jar ./application.jar
 
-RUN java -Djarmode=layertools -jar application.jar extract
-RUN $JAVA_HOME/bin/jlink \
-         --add-modules `jdeps --ignore-missing-deps -q -recursive --multi-release ${RELEASE} --print-module-deps -cp 'dependencies/BOOT-INF/lib/*':'snapshot-dependencies/BOOT-INF/lib/*' application.jar` \
-         --strip-debug \
-         --no-man-pages \
-         --no-header-files \
-         --compress=2 \
-         --output jdk
+# Извлекаем слои
+RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted
 
-FROM debian:buster-slim
+FROM eclipse-temurin:25-jre
 
 ARG BUILD_PATH=/opt/build
-ENV JAVA_HOME=/opt/jdk
-ENV PATH "${JAVA_HOME}/bin:${PATH}"
-#RUN groupadd --gid 1000 spring-app \
-#  && useradd --uid 1000 --gid spring-app --shell /bin/bash --create-home spring-app
-#
-#USER spring-app:spring-app
 WORKDIR /opt/workspace
 
-COPY --from=app-build $BUILD_PATH/jdk $JAVA_HOME
-COPY --from=app-build $BUILD_PATH/spring-boot-loader/ ./
-COPY --from=app-build $BUILD_PATH/dependencies/ ./
-COPY --from=app-build $BUILD_PATH/snapshot-dependencies/ ./
-COPY --from=app-build $BUILD_PATH/application/ ./
+# Копируем слои из билд-стейджа
+COPY --from=app-build $BUILD_PATH/extracted/spring-boot-loader/ ./
+COPY --from=app-build $BUILD_PATH/extracted/dependencies/ ./
+COPY --from=app-build $BUILD_PATH/extracted/snapshot-dependencies/ ./
+COPY --from=app-build $BUILD_PATH/extracted/application/ ./
 
+# Используем официальный способ запуска
+ENTRYPOINT ["java", "-jar", "application.jar"]
 
-ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
 EXPOSE 5432
-EXPOSE 8083
-
-#https://struchkov.dev/blog/ru/build-docker-image-for-spring-boot/
-#https://habr.com/ru/companies/ruvds/articles/439980/
+EXPOSE 8080

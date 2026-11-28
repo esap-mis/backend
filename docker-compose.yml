@@ -4,12 +4,12 @@ version: '3.9'
 services:
   esap-db:
     container_name: esap_db
-    image: postgres:14.7-alpine
+    image: postgres:17-alpine
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
       - POSTGRES_DB=esap
-    ports: ["15432:5432"]
+    ports: ["5432:5432"]
     volumes:
       - esap-db:/var/lib/postgresql/data
     restart: "no"
