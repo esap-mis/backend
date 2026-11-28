@@ -1,7 +1,11 @@
 plugins {
     java
+    kotlin("jvm")
+    kotlin("plugin.spring")
+    kotlin("kapt")
     id("org.springframework.boot")
     id("io.spring.dependency-management")
+    kotlin("plugin.lombok")
 }
 
 java {
@@ -34,9 +38,9 @@ dependencies {
     runtimeOnly("org.postgresql:postgresql")
     runtimeOnly("io.micrometer:micrometer-registry-prometheus")
 
-    // Lombok + mapstruct
+    // Lombok + mapstruct + kapt
     implementation("org.mapstruct:mapstruct:1.6.3")
-    annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
+    kapt("org.mapstruct:mapstruct-processor:1.6.3")
 
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
@@ -56,12 +60,17 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation(kotlin("test"))
 }
 
 dependencyManagement {
     imports {
         mavenBom("org.springframework.ai:spring-ai-bom:${property("springAiVersion")}")
     }
+}
+
+kapt {
+    keepJavacAnnotationProcessors = true
 }
 
 tasks.withType<Test> {

@@ -11,20 +11,10 @@ import ru.javavlsu.kb.esap.model.Analysis;
 import java.time.LocalDate;
 import java.util.List;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
-public class MedicalRecordRequestDTO {
-
-    private String record;
-
-    @NotBlank
-    @NotNull
-    private String fioAndSpecializationDoctor;
-
-    private LocalDate date;
-
-    private List<Analysis> analyzes;
-
+public record MedicalRecordRequestDTO(
+        String record,
+        @NotBlank @NotNull String fioAndSpecializationDoctor,
+        LocalDate date,
+        List<Analysis> analyzes
+) {
 }
