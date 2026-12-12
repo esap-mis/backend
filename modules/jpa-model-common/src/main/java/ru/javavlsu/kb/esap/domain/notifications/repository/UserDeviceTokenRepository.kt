@@ -1,6 +1,6 @@
 package ru.javavlsu.kb.esap.domain.notifications.repository
 
-import org.springframework.data.mongodb.repository.MongoRepository
+import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
 import ru.javavlsu.kb.esap.domain.notifications.entity.UserDeviceToken
 import java.util.*
@@ -10,7 +10,7 @@ import java.util.*
  * Copyright (c) 2026.
  */
 @Repository
-interface UserDeviceTokenRepository : MongoRepository<UserDeviceToken, Long> {
+interface UserDeviceTokenRepository : JpaRepository<UserDeviceToken, Long> {
 
     fun getUserDeviceTokensByUserId(userId: Long): List<UserDeviceToken>
 

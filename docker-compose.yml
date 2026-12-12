@@ -16,21 +16,6 @@ services:
     networks:
       - kafka-net
 
-  notifications-db:
-    container_name: notifications-db
-    image: mongo:6.0.8
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: user
-      MONGO_INITDB_ROOT_PASSWORD: password
-      MONGO_INITDB_DATABASE: notifications
-    ports:
-      - "27017:27017"
-    volumes:
-      - notifications-db:/data/db
-    restart: "no"
-    networks:
-      - kafka-net
-
   frontend:
     container_name: frontend
     image: esapmis/frontend:v2
@@ -45,7 +30,7 @@ services:
     container_name: core
 #    image: esapmis/core:1.0.1
     build:
-      context: ../backend/esap-core
+      context: ../backend/services/esap-core
       dockerfile: /Dockerfile
     restart: "no"
     ports: ["8080:8080"]
@@ -148,17 +133,16 @@ services:
   notification-service:
     container_name: notification-service
     build:
-      context: ../backend/notification-service
+      context: ../backend/services/notification-service
       dockerfile: /Dockerfile
     restart: "no"
     ports: [ "8083:8083" ]
     environment:
       - server.port=8083
-      - MONGO_HOST=notifications-db
-      - MONGO_PORT=27017
-      - MONGO_DB=notifications
-      - MONGO_USERNAME=user
-      - MONGO_PASSWORD=password
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://esap-db:5432/esap
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=validate
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       - MAIL_USERNAME=esap.mis.clinic@gmail.com
       - MAIL_PASSWORD=uczp kjly qtzd rvxi

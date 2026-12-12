@@ -1,4 +1,4 @@
-package ru.javavlsu.kb.notificationservice.dto
+package ru.javavlsu.kb.esap.dto
 
 /**
  * UserCreatedEvent 24.07.2026 thewyolar

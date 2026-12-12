@@ -1,4 +1,4 @@
-package ru.javavlsu.kb.notificationservice.aop
+package ru.javavlsu.kb.esap.aop
 
 import org.aspectj.lang.ProceedingJoinPoint
 import org.aspectj.lang.annotation.Around

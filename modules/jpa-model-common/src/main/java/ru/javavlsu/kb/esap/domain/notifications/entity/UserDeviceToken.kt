@@ -1,28 +1,28 @@
 package ru.javavlsu.kb.esap.domain.notifications.entity
 
-import org.springframework.data.annotation.Id
-import org.springframework.data.mongodb.core.index.Indexed
-import org.springframework.data.mongodb.core.mapping.Document
-import org.springframework.data.mongodb.core.mapping.Field
+import jakarta.persistence.*
+import ru.javavlsu.kb.esap.domain.core.entity.User
 
 /**
  * UserDeviceToken 23.07.2026 thewyolar
  * Copyright (c) 2026.
  */
-@Document(collection = "user_device_tokens")
+@Entity
+@Table(name = "user_device_tokens")
 class UserDeviceToken (
 
     @Id
-    val id: String? = null,
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long? = null,
 
-    @Field("fcm_token")
-    @Indexed(unique = true)
+    @Column(name = "fcm_token", nullable = false)
     val token: String,
 
-    @Field("user_id")
-    @Indexed
-    val userId: Long,
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", referencedColumnName = "id")
+    val user: User,
 
-    @Field("status")
+    @Column(name = "status", nullable = false)
+    @Enumerated(EnumType.STRING)
     var status: TokenStatus = TokenStatus.ACTIVE
 )
