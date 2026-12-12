@@ -1,4 +1,4 @@
-package ru.javavlsu.kb.notificationservice.kafka
+package ru.javavlsu.kb.esap.kafka
 
 import com.fasterxml.jackson.core.JsonProcessingException
 import com.fasterxml.jackson.databind.ObjectMapper
@@ -6,13 +6,13 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.kafka.annotation.KafkaListener
 import org.springframework.messaging.handler.annotation.Payload
 import org.springframework.stereotype.Component
-import ru.javavlsu.kb.notificationservice.dto.NotificationEvent
-import ru.javavlsu.kb.notificationservice.dto.TokenRegistrationEvent
-import ru.javavlsu.kb.notificationservice.dto.PatientCreatedEvent
-import ru.javavlsu.kb.notificationservice.service.email.EmailService
-import ru.javavlsu.kb.notificationservice.service.NotificationService
-import ru.javavlsu.kb.notificationservice.service.UserDeviceTokenService
-import ru.javavlsu.kb.notificationservice.service.email.EmailBuilder
+import ru.javavlsu.kb.esap.dto.NotificationEvent
+import ru.javavlsu.kb.esap.dto.PatientCreatedEvent
+import ru.javavlsu.kb.esap.dto.TokenRegistrationEvent
+import ru.javavlsu.kb.esap.service.NotificationService
+import ru.javavlsu.kb.esap.service.UserDeviceTokenService
+import ru.javavlsu.kb.esap.service.email.EmailBuilder
+import ru.javavlsu.kb.esap.service.email.EmailService
 
 @Component
 class KafkaConsumer @Autowired constructor(

@@ -1,4 +1,4 @@
-package ru.javavlsu.kb.notificationservice.service
+package ru.javavlsu.kb.esap.service
 
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.FirebaseMessagingException
@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import ru.javavlsu.kb.esap.domain.notifications.entity.TokenStatus
 import ru.javavlsu.kb.esap.domain.notifications.entity.UserDeviceToken
-import ru.javavlsu.kb.notificationservice.dto.NotificationEvent
+import ru.javavlsu.kb.esap.dto.NotificationEvent
 
 @Service
 class NotificationService(

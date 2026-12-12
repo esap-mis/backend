@@ -1,4 +1,4 @@
-package ru.javavlsu.kb.notificationservice.config
+package ru.javavlsu.kb.esap.config
 
 import com.google.auth.oauth2.GoogleCredentials
 import com.google.firebase.FirebaseApp

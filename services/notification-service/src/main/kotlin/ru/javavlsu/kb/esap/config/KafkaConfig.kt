@@ -1,4 +1,4 @@
-package ru.javavlsu.kb.notificationservice.config
+package ru.javavlsu.kb.esap.config
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.apache.kafka.clients.admin.NewTopic

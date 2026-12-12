@@ -1,4 +1,4 @@
-package ru.javavlsu.kb.notificationservice.service.email
+package ru.javavlsu.kb.esap.service.email
 
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory

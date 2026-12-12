@@ -1,20 +1,7 @@
-plugins {
-    id("java")
-}
-
-group = "ru.javavlsu.kb.validator"
-version = "1.0.0"
-
-repositories {
-    mavenCentral()
-}
-
 dependencies {
-    testImplementation(platform("org.junit:junit-bom:6.0.0"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
 }
 
-tasks.test {
-    useJUnitPlatform()
+tasks.jar {
+    enabled = true
 }

@@ -1,4 +1,4 @@
-package ru.javavlsu.kb.notificationservice
+package ru.javavlsu.kb.esap
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
@@ -7,5 +7,5 @@ import org.springframework.boot.runApplication
 class NotificationServiceApplication
 
 fun main(args: Array<String>) {
-    runApplication<NotificationServiceApplication>(*args)
+    runApplication<ru.javavlsu.kb.esap.NotificationServiceApplication>(*args)
 }

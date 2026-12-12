@@ -1,4 +1,4 @@
-package ru.javavlsu.kb.notificationservice.dto
+package ru.javavlsu.kb.esap.dto
 
 /**
  * TokenRegistrationEvent 23.07.2026 thewyolar
