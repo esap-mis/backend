@@ -1,4 +1,7 @@
 rootProject.name = "backend"
 
-include(":esap-core")
-include(":notification-service")
+include(":modules:jpa-model-common")
+
+include(":services:esap-core")
+include(":services:notification-service")
+include("modules:validator-module")
