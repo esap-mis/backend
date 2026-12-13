@@ -2,10 +2,9 @@ package ru.javavlsu.kb.esap.service
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import ru.javavlsu.kb.esap.domain.core.repository.UserRepository
+import ru.javavlsu.kb.esap.domain.JpaAllRepository
 import ru.javavlsu.kb.esap.domain.notifications.entity.TokenStatus
 import ru.javavlsu.kb.esap.domain.notifications.entity.UserDeviceToken
-import ru.javavlsu.kb.esap.domain.notifications.repository.UserDeviceTokenRepository
 import ru.javavlsu.kb.esap.dto.TokenRegistrationEvent
 import ru.javavlsu.kb.esap.exception.TokenCreateException
 
@@ -15,13 +14,12 @@ import ru.javavlsu.kb.esap.exception.TokenCreateException
  */
 @Service
 class UserDeviceTokenService(
-    val userDeviceTokenRepository: UserDeviceTokenRepository,
-    val userRepository: UserRepository
+    val jpaAllRepository: JpaAllRepository
 ) {
 
     @Transactional(readOnly = true)
     fun getUserDeviceTokensByUserId(userId: Long): List<UserDeviceToken> {
-        return userDeviceTokenRepository.getUserDeviceTokensByUserId(userId)
+        return jpaAllRepository.userDeviceTokenRepository.getUserDeviceTokensByUserId(userId)
     }
 
     @Transactional
@@ -29,14 +27,14 @@ class UserDeviceTokenService(
         val userId = tokenRegistrationEvent.userId
         val token = tokenRegistrationEvent.token
 
-        if (userDeviceTokenRepository.existsByTokenAndUserId(token, userId)) {
+        if (jpaAllRepository.userDeviceTokenRepository.existsByTokenAndUserId(token, userId)) {
             throw TokenCreateException("This token already exists")
         }
 
-        val user = userRepository.findById(userId).orElse(null)
+        val user = jpaAllRepository.userRepository.findById(userId).orElse(null)
             ?: throw TokenCreateException("This user does not exist")
 
-        userDeviceTokenRepository.save(
+        jpaAllRepository.userDeviceTokenRepository.save(
             UserDeviceToken(
                 user = user,
                 token = token
@@ -46,9 +44,9 @@ class UserDeviceTokenService(
 
     @Transactional
     fun disableToken(token: String) {
-        val deviceToken = userDeviceTokenRepository.findUserDeviceTokenByToken(token)
+        val deviceToken = jpaAllRepository.userDeviceTokenRepository.findUserDeviceTokenByToken(token)
             .orElseThrow { TokenCreateException("Token=$token not found") }
         deviceToken.status = TokenStatus.INACTIVE
-        userDeviceTokenRepository.save(deviceToken)
+        jpaAllRepository.userDeviceTokenRepository.save(deviceToken)
     }
 }

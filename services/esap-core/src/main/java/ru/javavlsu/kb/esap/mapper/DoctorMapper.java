@@ -7,7 +7,7 @@ import org.springframework.data.domain.Page;
 import ru.javavlsu.kb.esap.domain.core.entity.Doctor;
 import ru.javavlsu.kb.esap.domain.core.entity.Role;
 import ru.javavlsu.kb.esap.domain.core.entity.RoleName;
-import ru.javavlsu.kb.esap.domain.core.repository.RoleRepository;
+import ru.javavlsu.kb.esap.domain.JpaAllRepository;
 import ru.javavlsu.kb.esap.dto.DoctorDTO;
 import ru.javavlsu.kb.esap.dto.DoctorResponseDTO;
 import ru.javavlsu.kb.esap.dto.auth.DoctorRegistration;
@@ -31,15 +31,15 @@ public interface DoctorMapper {
     Doctor toDoctor(DoctorRegistration doctorDTO);
 
     @Mapping(target = "role", source = "role")
-    Doctor toDoctor(DoctorRegistration doctorDTO, @Context RoleRepository roleRepository);
+    Doctor toDoctor(DoctorRegistration doctorDTO, @Context JpaAllRepository jpaAllRepository);
 
-    default Set<Role> map(String roleValue, @Context RoleRepository roleRepository) {
+    default Set<Role> map(String roleValue, @Context JpaAllRepository jpaAllRepository) {
         if (roleValue == null) {
             return Collections.emptySet();
         }
 
         final RoleName roleName = RoleName.from(roleValue);
-        final Role role = roleRepository.findByName(roleName)
+        final Role role = jpaAllRepository.getRoleRepository().findByName(roleName)
                 .orElseThrow(() -> new NotFoundException("Role not found"));
 
         return Set.of(role);

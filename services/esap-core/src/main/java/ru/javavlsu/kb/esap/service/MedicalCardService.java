@@ -7,8 +7,7 @@ import ru.javavlsu.kb.esap.domain.core.entity.Doctor;
 import ru.javavlsu.kb.esap.domain.core.entity.MedicalCard;
 import ru.javavlsu.kb.esap.domain.core.entity.MedicalRecord;
 import ru.javavlsu.kb.esap.domain.core.entity.Patient;
-import ru.javavlsu.kb.esap.domain.core.repository.MedicalCardRepository;
-import ru.javavlsu.kb.esap.domain.core.repository.MedicalRecordRepository;
+import ru.javavlsu.kb.esap.domain.JpaAllRepository;
 import ru.javavlsu.kb.esap.dto.notifications.NotificationEvent;
 import ru.javavlsu.kb.esap.kafka.KafkaProducer;
 import ru.javavlsu.kb.esap.exception.NotFoundException;
@@ -21,15 +20,13 @@ import java.util.List;
 public class MedicalCardService {
     public static final String ADD_MEDICAL_RECORD_REMINDER_TITLE = "Время проверить медицинскую карту";
     public static final String ADD_MEDICAL_RECORD_REMINDER_BODY_TEMPLATE = "%s добавил новую запись в вашу медицинскую карту. Пожалуйста, проверьте результаты.";
-    private final MedicalCardRepository medicalCardRepository;
-    private final MedicalRecordRepository medicalRecordRepository;
+    private final JpaAllRepository jpaAllRepository;
     private final KafkaProducer kafkaProducer;
 
     private static final String DEFAULT_ANALYSIS_RESULT = "Не готов";
 
-    public MedicalCardService(MedicalCardRepository medicalCardRepository, MedicalRecordRepository medicalRecordRepository, KafkaProducer kafkaProducer) {
-        this.medicalCardRepository = medicalCardRepository;
-        this.medicalRecordRepository = medicalRecordRepository;
+    public MedicalCardService(JpaAllRepository jpaAllRepository, KafkaProducer kafkaProducer) {
+        this.jpaAllRepository = jpaAllRepository;
         this.kafkaProducer = kafkaProducer;
     }
 
@@ -37,20 +34,20 @@ public class MedicalCardService {
     // заменен на getMedicalCardByPatientAndMedicalRecordSpecializationDoctor
     @Deprecated
     public MedicalCard getMedicalCardByPatient(Patient patient) throws NotFoundException {
-        return medicalCardRepository.findByPatientOrderByMedicalRecordDateDesc(patient).orElseThrow(() -> new NotFoundException("Medical Card not found"));
+        return jpaAllRepository.getMedicalCardRepository().findByPatientOrderByMedicalRecordDateDesc(patient).orElseThrow(() -> new NotFoundException("Medical Card not found"));
     }
 
     public List<MedicalRecord> getMedicalRecordByMedicalCard(MedicalCard medicalCard) throws NotFoundException {
-        return medicalRecordRepository.findByMedicalCardOrderByDateDesc(medicalCard);
+        return jpaAllRepository.getMedicalRecordRepository().findByMedicalCardOrderByDateDesc(medicalCard);
     }
 
     public MedicalCard getMedicalCardByPatientAndMedicalRecordSpecializationDoctor(Patient patient, String specializationDoctor) throws NotFoundException {
         if(specializationDoctor != null && !specializationDoctor.isBlank()){
-            return medicalCardRepository
+            return jpaAllRepository.getMedicalCardRepository()
                     .findMedicalCardByPatientAndMedicalRecordSpecializationDoctor(patient, specializationDoctor)
                     .orElseThrow(() -> new NotFoundException("Medical Card not found"));
         }
-        return medicalCardRepository.findByPatientOrderByMedicalRecordDateDesc(patient)
+        return jpaAllRepository.getMedicalCardRepository().findByPatientOrderByMedicalRecordDateDesc(patient)
                 .orElseThrow(() -> new NotFoundException("Medical Card not found"));
     }
 
@@ -64,7 +61,7 @@ public class MedicalCardService {
             analysis.setResult(DEFAULT_ANALYSIS_RESULT);
             analysis.setDate(LocalDateTime.now().withNano(0));
         });
-        MedicalRecord record = medicalRecordRepository.save(medicalRecord);
+        MedicalRecord record = jpaAllRepository.getMedicalRecordRepository().save(medicalRecord);
         sendMedicalRecordAddReminder(record, doctor);
     }
 

@@ -11,8 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.javavlsu.kb.esap.domain.core.entity.*;
-import ru.javavlsu.kb.esap.domain.core.repository.PatientRepository;
-import ru.javavlsu.kb.esap.domain.core.repository.RoleRepository;
+import ru.javavlsu.kb.esap.domain.JpaAllRepository;
 import ru.javavlsu.kb.esap.dto.*;
 import ru.javavlsu.kb.esap.dto.ScheduleResponseDTO.PatientResponseDTO;
 import ru.javavlsu.kb.esap.dto.notifications.NotificationEvent;
@@ -32,12 +31,11 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public class PatientService {
 
-    private final PatientRepository patientRepository;
+    private final JpaAllRepository jpaAllRepository;
     private final PatientMapper patientMapper;
     private final Logger log = LoggerFactory.getLogger(PatientService.class);
     private final LoginPasswordGenerator lpg;
     private final PasswordEncoder passwordEncoder;
-    private final RoleRepository roleRepository;
     private final KafkaProducer kafkaProducer;
     private final AppointmentService appointmentService;
 
@@ -45,30 +43,29 @@ public class PatientService {
     public static final String APPOINTMENT_REMINDER_TITLE = "Напоминание о визите!";
     public static final String APPOINTMENT_REMINDER_BODY_TEMPLATE = "Уважаемый пациент, напоминаем вам о предстоящем визите в нашу поликлинику \"%s\". Дата и время визита: %s. По адресу: %s.";
 
-    public PatientService(PatientRepository patientRepository, PatientMapper patientMapper, LoginPasswordGenerator lpg, PasswordEncoder passwordEncoder, RoleRepository roleRepository, KafkaProducer kafkaProducer, AppointmentService appointmentService) {
+    public PatientService(JpaAllRepository jpaAllRepository, PatientMapper patientMapper, LoginPasswordGenerator lpg, PasswordEncoder passwordEncoder, KafkaProducer kafkaProducer, AppointmentService appointmentService) {
         this.patientMapper = patientMapper;
-        this.patientRepository = patientRepository;
+        this.jpaAllRepository = jpaAllRepository;
         this.lpg = lpg;
         this.passwordEncoder = passwordEncoder;
-        this.roleRepository = roleRepository;
         this.kafkaProducer = kafkaProducer;
         this.appointmentService = appointmentService;
     }
 
     public int getPatientCountByClinic(Clinic clinic) {
-        return patientRepository.countPatientByClinic(clinic);
+        return jpaAllRepository.getPatientRepository().countPatientByClinic(clinic);
     }
 
     public List<PatientResponseDTO> getLatestPatients(Integer count, Clinic clinic) {
         Pageable pageable = PageRequest.of(0, count);
         log.debug("class:PatientService, method:getLatestPatients, sql:findAllByClinicOrderByIdDesc");
-        List<Patient> patients = patientRepository.findAllByClinicOrderByIdDesc(clinic, pageable).stream().toList();
+        List<Patient> patients = jpaAllRepository.getPatientRepository().findAllByClinicOrderByIdDesc(clinic, pageable).stream().toList();
         return patientMapper.toPatientResponseDTOList(patients);
     }
 
     public Page<PatientResponseDTO> getByClinic(String firstName, String patronymic, String lastName, Clinic clinic, int page, int size) {
         log.debug("class:PatientService, method:getByClinic, sql:findAllByFullNameContainingIgnoreCaseAndClinicOrderByIdAsc");
-        Page<Patient> patients = patientRepository.findAllByFullNameContainingIgnoreCaseAndClinicOrderByIdAsc(
+        Page<Patient> patients = jpaAllRepository.getPatientRepository().findAllByFullNameContainingIgnoreCaseAndClinicOrderByIdAsc(
                 firstName != null ? firstName : "",
                 patronymic != null ? patronymic : "",
                 lastName != null ? lastName : "",
@@ -81,7 +78,7 @@ public class PatientService {
     @Transactional(readOnly = true)
     public Patient getById(long id) {
         log.debug("class:PatientService, method:getById, sql:findById");
-        return patientRepository.findById(id).orElseThrow(() -> new NotFoundException("Patient not found"));
+        return jpaAllRepository.getPatientRepository().findById(id).orElseThrow(() -> new NotFoundException("Patient not found"));
     }
 
     @Transactional
@@ -91,27 +88,27 @@ public class PatientService {
         patient.setMedicalCard(new MedicalCard(patient));
         log.debug("class:PatientService, method:create, sql:save");
         patient.setRole(new HashSet<>());
-        patient.getRole().add(roleRepository.findByName(RoleName.ROLE_PATIENT)
+        patient.getRole().add(jpaAllRepository.getRoleRepository().findByName(RoleName.ROLE_PATIENT)
                 .orElseThrow(() -> new NotFoundException("Role not found: " + RoleName.ROLE_PATIENT)));
         String generatedPassword = lpg.generatePassword();
         String generatedLogin = lpg.generateLogin();
         patient.setPassword(passwordEncoder.encode(generatedPassword));
         patient.setLogin(generatedLogin);
-        patientRepository.save(patient);
+        jpaAllRepository.getPatientRepository().save(patient);
         patient.setPassword(generatedPassword);
         kafkaProducer.sendPatientCreatedEvent(PatientCreatedEvent.from(patient));
 //        TODO FOR TESTS
-//        Patient patientCreate = patientRepository.save(patient);
+//        Patient patientCreate = jpaAllRepository.getPatientRepository().save(patient);
 //        patientCreate.setLogin("00" + patientCreate.getId().toString());
 //        patientCreate.setPassword(passwordEncoder.encode("123"));
-//        return patientRepository.save(patientCreate);
+//        return jpaAllRepository.getPatientRepository().save(patientCreate);
         return patient;
     }
 
     @Transactional
     public Patient update(Long patientId, PatientDTO patientDTO) {
         log.debug("class:PatientService, method:update, sql:findById");
-        Patient patient = patientRepository.findById(patientId)
+        Patient patient = jpaAllRepository.getPatientRepository().findById(patientId)
                 .orElseThrow(() -> new NotFoundException("Patient with id=" + patientId + " not found"));
         patient.setFirstName(patientDTO.firstName());
         patient.setPatronymic(patientDTO.patronymic());
@@ -122,13 +119,13 @@ public class PatientService {
         patient.setPhoneNumber(patientDTO.phoneNumber());
         patient.setEmail(patientDTO.email());
         log.debug("class:PatientService, method:update, sql:save");
-        return patientRepository.save(patient);
+        return jpaAllRepository.getPatientRepository().save(patient);
     }
 
     public PatientStatisticsByGenderDTO getPatientsStatisticsByGender(Clinic clinic) {
         log.debug("class:PatientService, method:getPatientsStatisticsByGender, sql:getPatientsCountByGenderAndClinic. x2");
-        int malePatients = patientRepository.getPatientsCountByGenderAndClinic(1, clinic);
-        int femalePatients = patientRepository.getPatientsCountByGenderAndClinic(2, clinic);
+        int malePatients = jpaAllRepository.getPatientRepository().getPatientsCountByGenderAndClinic(1, clinic);
+        int femalePatients = jpaAllRepository.getPatientRepository().getPatientsCountByGenderAndClinic(2, clinic);
 
         return new PatientStatisticsByGenderDTO(
                 malePatients,
@@ -139,9 +136,9 @@ public class PatientService {
     @Transactional(readOnly = true)
     public PatientStatisticsByAgeDTO getPatientsStatisticsByAge(Clinic clinic) {
         log.debug("class:PatientService, method:getPatientsStatisticsByAge, sql:countPatientsByAgeRangeAndClinic. x3");
-        int childCount = patientRepository.countPatientsByAgeRangeAndClinic(0, 18, clinic);
-        int adultCount = patientRepository.countPatientsByAgeRangeAndClinic(19, 59, clinic);
-        int elderlyCount = patientRepository.countPatientsByAgeRangeAndClinic(60, 100, clinic);
+        int childCount = jpaAllRepository.getPatientRepository().countPatientsByAgeRangeAndClinic(0, 18, clinic);
+        int adultCount = jpaAllRepository.getPatientRepository().countPatientsByAgeRangeAndClinic(19, 59, clinic);
+        int elderlyCount = jpaAllRepository.getPatientRepository().countPatientsByAgeRangeAndClinic(60, 100, clinic);
 
         return new PatientStatisticsByAgeDTO(
                 childCount,
@@ -151,12 +148,12 @@ public class PatientService {
     }
 
     public Patient getByLogin(String login) {
-        return patientRepository.findByLogin(login).orElseThrow(() -> new NotFoundException("Patient not found"));
+        return jpaAllRepository.getPatientRepository().findByLogin(login).orElseThrow(() -> new NotFoundException("Patient not found"));
     }
 
     @Scheduled(fixedDelay = 60 * 60 * 1000)
     public void sendUpcomingAppointmentReminders() throws JsonProcessingException {
-        final List<Patient> patients = patientRepository.findAll();
+        final List<Patient> patients = jpaAllRepository.getPatientRepository().findAll();
         for (Patient patient : patients) {
             Optional<Appointment> upcomingAppointment = appointmentService.getUpcomingAppointmentByPatient(patient);
             if (upcomingAppointment.isPresent()) {
@@ -179,7 +176,7 @@ public class PatientService {
 
     public List<PatientResponseDTO> findByFullName(String fullName) {
         log.debug("class:PatientService, method:findByFullName, sql:findByFullName");
-        final List<Patient> patients = patientRepository.findByFullName(fullName);
+        final List<Patient> patients = jpaAllRepository.getPatientRepository().findByFullName(fullName);
         if (patients.isEmpty()) {
             throw new NotFoundException("Patient not found");
         }

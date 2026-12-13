@@ -7,5 +7,5 @@ import org.springframework.boot.runApplication
 class NotificationServiceApplication
 
 fun main(args: Array<String>) {
-    runApplication<ru.javavlsu.kb.esap.NotificationServiceApplication>(*args)
+    runApplication<NotificationServiceApplication>(*args)
 }
