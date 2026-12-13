@@ -3,7 +3,7 @@ package ru.javavlsu.kb.esap.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.javavlsu.kb.esap.domain.core.entity.Clinic;
-import ru.javavlsu.kb.esap.domain.core.repository.ClinicRepository;
+import ru.javavlsu.kb.esap.domain.JpaAllRepository;
 
 import java.util.List;
 
@@ -12,14 +12,14 @@ import java.util.List;
 public class ClinicService {
 
     
-    private ClinicRepository clinicRepository;
+    private final JpaAllRepository jpaAllRepository;
 
-    public ClinicService(ClinicRepository clinicRepository, DoctorService doctorService) {
-        this.clinicRepository = clinicRepository;
+    public ClinicService(JpaAllRepository jpaAllRepository, DoctorService doctorService) {
+        this.jpaAllRepository = jpaAllRepository;
     }
 
     public List<Clinic> getAll() { 
-        return clinicRepository.findAll(); 
+        return jpaAllRepository.getClinicRepository().findAll(); 
     }
 
 }

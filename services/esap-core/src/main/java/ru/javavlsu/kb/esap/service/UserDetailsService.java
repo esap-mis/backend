@@ -6,7 +6,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.javavlsu.kb.esap.domain.core.entity.User;
-import ru.javavlsu.kb.esap.domain.core.repository.UserRepository;
+import ru.javavlsu.kb.esap.domain.JpaAllRepository;
 import ru.javavlsu.kb.esap.exception.NotFoundException;
 
 import java.util.Optional;
@@ -14,11 +14,11 @@ import java.util.Optional;
 @Service
 public class UserDetailsService implements org.springframework.security.core.userdetails.UserDetailsService {
 
-    private final UserRepository userRepository;
+    private final JpaAllRepository jpaAllRepository;
     private final Logger log = LoggerFactory.getLogger(UserDetailsService.class);
 
-    public UserDetailsService(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public UserDetailsService(JpaAllRepository jpaAllRepository) {
+        this.jpaAllRepository = jpaAllRepository;
     }
 
 
@@ -26,7 +26,7 @@ public class UserDetailsService implements org.springframework.security.core.use
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) throws NotFoundException {
         log.debug("class:UserDetailsService, method:loadUserByUsername, sql:findByLogin");
-        Optional<User> user = userRepository.findByLogin(username);
+        Optional<User> user = jpaAllRepository.getUserRepository().findByLogin(username);
         if (user.isEmpty()) {
             throw new NotFoundException("User not found");
         }

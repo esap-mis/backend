@@ -6,8 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.javavlsu.kb.esap.domain.core.entity.Clinic;
 import ru.javavlsu.kb.esap.domain.core.entity.Doctor;
 import ru.javavlsu.kb.esap.domain.core.entity.Schedule;
-import ru.javavlsu.kb.esap.domain.core.repository.DoctorRepository;
-import ru.javavlsu.kb.esap.domain.core.repository.ScheduleRepository;
+import ru.javavlsu.kb.esap.domain.JpaAllRepository;
 import ru.javavlsu.kb.esap.dto.ScheduleDTO;
 import ru.javavlsu.kb.esap.dto.ScheduleResponseDTO.ScheduleResponseDTO;
 import ru.javavlsu.kb.esap.exception.NotCreateException;
@@ -26,19 +25,17 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class ScheduleService {
 
-    private final ScheduleRepository scheduleRepository;
+    private final JpaAllRepository jpaAllRepository;
     private final ScheduleMapper scheduleMapper;
-    private final DoctorRepository doctorRepository;
 
-    public ScheduleService(ScheduleRepository scheduleRepository, ScheduleMapper scheduleMapper, DoctorRepository doctorRepository) {
-        this.scheduleRepository = scheduleRepository;
+    public ScheduleService(JpaAllRepository jpaAllRepository, ScheduleMapper scheduleMapper) {
+        this.jpaAllRepository = jpaAllRepository;
         this.scheduleMapper = scheduleMapper;
-        this.doctorRepository = doctorRepository;
     }
 
     @Transactional
     public Schedule create(ScheduleDTO scheduleDTO) throws NotCreateException {
-        Doctor doctor = doctorRepository.findById(scheduleDTO.doctorId())
+        Doctor doctor = jpaAllRepository.getDoctorRepository().findById(scheduleDTO.doctorId())
                 .orElseThrow(() -> new NotFoundException("Doctor not found"));
         scheduleExistsForDateAndDoctor(scheduleDTO.date(), doctor);
         Schedule schedule = scheduleMapper.toSchedule(scheduleDTO);
@@ -48,23 +45,23 @@ public class ScheduleService {
             throw new NotCreateException("Invalid schedule time");
         }
         schedule.setMaxPatientPerDay(((int) minutesBetweenStartAndEnd / 30) + 1);
-        return scheduleRepository.save(schedule);
+        return jpaAllRepository.getScheduleRepository().save(schedule);
     }
 
     @Transactional(readOnly = true)
     public List<Schedule> getAllByDoctorId(Long doctorId) {
-        return scheduleRepository.findAllByDoctorId(doctorId);
+        return jpaAllRepository.getScheduleRepository().findAllByDoctorId(doctorId);
     }
 
     @Transactional(readOnly = true)
     public Schedule getByIdAndDoctor(long id, Doctor doctor) {
-        Optional<Schedule> schedule = scheduleRepository.findByIdAndDoctorOrderByAppointmentStartAppointmentsAsc(id, doctor);
+        Optional<Schedule> schedule = jpaAllRepository.getScheduleRepository().findByIdAndDoctorOrderByAppointmentStartAppointmentsAsc(id, doctor);
         return schedule.orElseThrow(() -> new NotFoundException("Schedule not found"));
     }
 
     @Transactional(readOnly = true)
     public List<ScheduleResponseDTO> getSchedulesByDay(LocalDate date, Clinic clinic) {
-        List<Schedule> schedules = scheduleRepository.findAllByClinic(date != null ? date : LocalDate.now(), clinic);
+        List<Schedule> schedules = jpaAllRepository.getScheduleRepository().findAllByClinic(date != null ? date : LocalDate.now(), clinic);
         return scheduleMapper.toScheduleResponseDTOList(schedules);
     }
 
@@ -75,7 +72,7 @@ public class ScheduleService {
         LocalDate startOfCurrentWeek = today.with(DayOfWeek.MONDAY);
         LocalDate startOfLastWeek = startOfCurrentWeek.minusWeeks(1);
 
-        List<Schedule> lastWeekSchedules = scheduleRepository.findSchedulesByDateBetween(startOfLastWeek, startOfCurrentWeek);
+        List<Schedule> lastWeekSchedules = jpaAllRepository.getScheduleRepository().findSchedulesByDateBetween(startOfLastWeek, startOfCurrentWeek);
 
         if (!lastWeekSchedules.isEmpty()) {
             List<Schedule> newSchedules = lastWeekSchedules.stream()
@@ -84,14 +81,14 @@ public class ScheduleService {
                     .map(this::copyScheduleForToday)
                     .collect(Collectors.toList());
 
-            scheduleRepository.saveAll(newSchedules);
+            jpaAllRepository.getScheduleRepository().saveAll(newSchedules);
         } else {
             for (int i = 0; i < 5; i++) {
                 createDefaultSchedules(startOfCurrentWeek.plusDays(i));
             }
         }
 
-        scheduleRepository.deleteSchedulesByDateBefore(startOfCurrentWeek.minusDays(1));
+        jpaAllRepository.getScheduleRepository().deleteSchedulesByDateBefore(startOfCurrentWeek.minusDays(1));
     }
 
     private Schedule copyScheduleForToday(Schedule lastWeekSchedule) {
@@ -105,7 +102,7 @@ public class ScheduleService {
     }
 
     private void createDefaultSchedules(LocalDate date) {
-        doctorRepository.findAll().forEach(doctor -> {
+        jpaAllRepository.getDoctorRepository().findAll().forEach(doctor -> {
             if (!scheduleExistsForDateAndDoctor(date, doctor)) {
                 Schedule defaultSchedule = new Schedule();
                 defaultSchedule.setDoctor(doctor);
@@ -118,13 +115,13 @@ public class ScheduleService {
                 long minutesBetweenStartAndEnd = startAppointment.until(endAppointment, ChronoUnit.MINUTES);
                 defaultSchedule.setMaxPatientPerDay(((int) minutesBetweenStartAndEnd / 30) + 1);
 
-                scheduleRepository.save(defaultSchedule);
+                jpaAllRepository.getScheduleRepository().save(defaultSchedule);
             }
         });
     }
 
     private boolean scheduleExistsForDateAndDoctor(LocalDate date, Doctor doctor) {
-        boolean scheduleExists = scheduleRepository.existsByDateAndDoctor(date, doctor);
+        boolean scheduleExists = jpaAllRepository.getScheduleRepository().existsByDateAndDoctor(date, doctor);
         if (!scheduleExists) {
             return scheduleExists;
         }
@@ -132,7 +129,7 @@ public class ScheduleService {
     }
 
     public Schedule getDoctorScheduleByDate(Long doctorId, LocalDate date) {
-        return scheduleRepository.findAllByDoctorAndDate(doctorId, date)
+        return jpaAllRepository.getScheduleRepository().findAllByDoctorAndDate(doctorId, date)
                 .orElseThrow(() -> new NotFoundException("Schedule not found for doctor with id=" + doctorId + " on date=" + date));
     }
 }

@@ -3,7 +3,7 @@ package ru.javavlsu.kb.esap.service;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.javavlsu.kb.esap.domain.core.repository.UserRepository;
+import ru.javavlsu.kb.esap.domain.JpaAllRepository;
 import ru.javavlsu.kb.esap.exception.NotFoundException;
 
 import java.util.List;
@@ -13,20 +13,20 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class UserService {
 
-    private final UserRepository userRepository;
+    private final JpaAllRepository jpaAllRepository;
 
-    public UserService(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public UserService(JpaAllRepository jpaAllRepository) {
+        this.jpaAllRepository = jpaAllRepository;
     }
 
     public boolean userExists(String login){
         log.debug("class:UserService, method:userExists, sql:findByLogin");
-        return userRepository.findByLogin(login).isPresent();
+        return jpaAllRepository.getUserRepository().findByLogin(login).isPresent();
     }
 
     public List<String> getRoles(String login){
         log.debug("class:UserService, method:getRoles, sql:findByLogin");
-        return userRepository.findByLogin(login)
+        return jpaAllRepository.getUserRepository().findByLogin(login)
                 .orElseThrow(() -> new NotFoundException("User not found"))
                 .getRole().stream().map(role -> role.getName().name()).toList();
     }
