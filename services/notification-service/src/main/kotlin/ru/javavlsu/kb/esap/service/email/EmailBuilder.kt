@@ -1,7 +1,7 @@
 package ru.javavlsu.kb.esap.service.email
 
 import org.springframework.stereotype.Component
-import ru.javavlsu.kb.esap.dto.PatientCreatedEvent
+import ru.javavlsu.kb.esap.kafka.events.notifcations.PatientCreatedEvent
 
 /**
  * EmailBuilder 24.07.2026 thewyolar

@@ -14,8 +14,8 @@ import ru.javavlsu.kb.esap.domain.core.entity.*;
 import ru.javavlsu.kb.esap.domain.JpaAllRepository;
 import ru.javavlsu.kb.esap.dto.*;
 import ru.javavlsu.kb.esap.dto.ScheduleResponseDTO.PatientResponseDTO;
-import ru.javavlsu.kb.esap.dto.notifications.NotificationEvent;
-import ru.javavlsu.kb.esap.dto.notifications.PatientCreatedEvent;
+import ru.javavlsu.kb.esap.kafka.events.notifcations.NotificationEvent;
+import ru.javavlsu.kb.esap.kafka.events.notifcations.PatientCreatedEvent;
 import ru.javavlsu.kb.esap.mapper.PatientMapper;
 import ru.javavlsu.kb.esap.exception.NotFoundException;
 import ru.javavlsu.kb.esap.kafka.KafkaProducer;
@@ -96,7 +96,13 @@ public class PatientService {
         patient.setLogin(generatedLogin);
         jpaAllRepository.getPatientRepository().save(patient);
         patient.setPassword(generatedPassword);
-        kafkaProducer.sendPatientCreatedEvent(PatientCreatedEvent.from(patient));
+        kafkaProducer.sendPatientCreatedEvent(new PatientCreatedEvent(
+                patient.getEmail(),
+                patient.getFirstName(),
+                patient.getLogin(),
+                patient.getPassword(),
+                patient.getClinic().getName()
+        ));
 //        TODO FOR TESTS
 //        Patient patientCreate = jpaAllRepository.getPatientRepository().save(patient);
 //        patientCreate.setLogin("00" + patientCreate.getId().toString());

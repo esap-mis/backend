@@ -1,8 +1,6 @@
-package ru.javavlsu.kb.esap.config
+package ru.javavlsu.kb.esap.kafka.config
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.apache.kafka.clients.admin.NewTopic
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.kafka.autoconfigure.KafkaProperties
 import org.springframework.context.annotation.Bean
@@ -17,13 +15,11 @@ import org.springframework.kafka.core.ProducerFactory
  * Copyright (c) 2026.
  */
 @Configuration
-class KafkaConfig @Autowired constructor(
+class KafkaConfig(
     @Value("\${notification.kafka.topic.welcome-email}")
     private val welcomeEmailTopic: String,
     @Value("\${notification.kafka.topic.push-notification}")
     private val pushNotificationTopic: String,
-    @Value("\${notification.kafka.topic.token-registration}")
-    private val tokenRegistrationTopic: String,
     private val kafkaProperties: KafkaProperties
 ) {
 
@@ -37,7 +33,7 @@ class KafkaConfig @Autowired constructor(
         val properties = kafkaProperties.buildProducerProperties()
         return DefaultKafkaProducerFactory(properties)
     }
-    
+
     @Bean
     fun welcomeEmailTopic(): NewTopic {
         return TopicBuilder
@@ -54,19 +50,5 @@ class KafkaConfig @Autowired constructor(
             .partitions(1)
             .replicas(1)
             .build()
-    }
-
-    @Bean
-    fun tokenRegistrationTopic(): NewTopic {
-        return TopicBuilder
-            .name(tokenRegistrationTopic)
-            .partitions(1)
-            .replicas(1)
-            .build()
-    }
-
-    @Bean
-    fun objectMapper(): ObjectMapper {
-        return ObjectMapper();
     }
 }

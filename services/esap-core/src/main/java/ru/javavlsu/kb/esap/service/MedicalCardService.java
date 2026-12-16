@@ -3,14 +3,14 @@ package ru.javavlsu.kb.esap.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.javavlsu.kb.esap.domain.JpaAllRepository;
 import ru.javavlsu.kb.esap.domain.core.entity.Doctor;
 import ru.javavlsu.kb.esap.domain.core.entity.MedicalCard;
 import ru.javavlsu.kb.esap.domain.core.entity.MedicalRecord;
 import ru.javavlsu.kb.esap.domain.core.entity.Patient;
-import ru.javavlsu.kb.esap.domain.JpaAllRepository;
-import ru.javavlsu.kb.esap.dto.notifications.NotificationEvent;
-import ru.javavlsu.kb.esap.kafka.KafkaProducer;
 import ru.javavlsu.kb.esap.exception.NotFoundException;
+import ru.javavlsu.kb.esap.kafka.KafkaProducer;
+import ru.javavlsu.kb.esap.kafka.events.notifcations.NotificationEvent;
 
 import java.time.LocalDateTime;
 import java.util.List;

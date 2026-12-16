@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import ru.javavlsu.kb.esap.domain.notifications.entity.TokenStatus
 import ru.javavlsu.kb.esap.domain.notifications.entity.UserDeviceToken
-import ru.javavlsu.kb.esap.dto.NotificationEvent
+import ru.javavlsu.kb.esap.kafka.events.notifcations.NotificationEvent
 
 @Service
 class NotificationService(

@@ -1,4 +1,4 @@
-package ru.javavlsu.kb.esap.dto
+package ru.javavlsu.kb.esap.kafka.events.notifcations
 
 /**
  * NotificationEvent 23.07.2026 thewyolar
