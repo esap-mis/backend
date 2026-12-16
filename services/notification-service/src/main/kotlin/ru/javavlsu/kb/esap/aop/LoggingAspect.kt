@@ -19,13 +19,13 @@ class LoggingAspect {
 
     private val log: Logger = LoggerFactory.getLogger(LoggingAspect::class.java)
 
-    @Around("execution(* ru.javavlsu.kb.notificationservice.*.*(..))")
+    @Around("execution(* ru.javavlsu.kb.esap.service.*.*(..))")
     @Throws(Throwable::class)
     fun logServiceExecutionTime(joinPoint: ProceedingJoinPoint): Any {
         return logExecutionTime(Level.DEBUG, joinPoint)
     }
 
-    @Around("execution(* ru.javavlsu.kb.notificationservice.repository.*.*(..))")
+    @Around("execution(* ru.javavlsu.kb.esap.repository.*.*(..))")
     @Throws(Throwable::class)
     fun logRepositoryExecutionTime(joinPoint: ProceedingJoinPoint): Any {
         if (!log.isDebugEnabled) return joinPoint.proceed()
