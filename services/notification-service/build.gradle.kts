@@ -5,9 +5,9 @@ plugins {
 dependencies {
     implementation(project(":modules:jpa-model-common"))
     implementation(project(":modules:kafka-events-common"))
+    implementation(project(":modules:logging-aspect"))
 
     implementation("org.springframework.boot:spring-boot-starter-actuator")
-    implementation("org.springframework.boot:spring-boot-starter-aspectj")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-mail")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")

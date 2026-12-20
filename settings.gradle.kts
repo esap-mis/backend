@@ -9,6 +9,9 @@ project(":modules:validator-module").projectDir = file("modules/validator-module
 include(":modules:kafka-events-common")
 project(":modules:kafka-events-common").projectDir = file("modules/kafka-events-common")
 
+include(":modules:logging-aspect")
+project(":modules:logging-aspect").projectDir = file("modules/logging-aspect")
+
 include(":services:esap-core")
 project(":services:esap-core").projectDir = file("services/esap-core")
 

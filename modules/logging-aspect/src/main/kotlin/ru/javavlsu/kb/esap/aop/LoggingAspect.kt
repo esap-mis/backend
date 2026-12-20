@@ -19,9 +19,16 @@ class LoggingAspect {
 
     private val log: Logger = LoggerFactory.getLogger(LoggingAspect::class.java)
 
+    @Around("execution(* ru.javavlsu.kb.esap.controller.*.*(..))")
+    @Throws(Throwable::class)
+    fun logControllerExecutionTime(joinPoint: ProceedingJoinPoint): Any {
+        return logExecutionTime(Level.INFO, joinPoint)
+    }
+
     @Around("execution(* ru.javavlsu.kb.esap.service.*.*(..))")
     @Throws(Throwable::class)
     fun logServiceExecutionTime(joinPoint: ProceedingJoinPoint): Any {
+        if (!log.isDebugEnabled) return joinPoint.proceed()
         return logExecutionTime(Level.DEBUG, joinPoint)
     }
 

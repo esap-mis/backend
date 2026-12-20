@@ -7,6 +7,7 @@ extra["gigachatVersion"] = "2.0.2"
 dependencies {
     implementation(project(":modules:jpa-model-common"))
     implementation(project(":modules:kafka-events-common"))
+    implementation(project(":modules:logging-aspect"))
 
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
