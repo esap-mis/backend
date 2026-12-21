@@ -12,6 +12,9 @@ project(":modules:kafka-events-common").projectDir = file("modules/kafka-events-
 include(":modules:logging-aspect")
 project(":modules:logging-aspect").projectDir = file("modules/logging-aspect")
 
+include(":modules:outbox-module")
+project(":modules:outbox-module").projectDir = file("modules/outbox-module")
+
 include(":services:esap-core")
 project(":services:esap-core").projectDir = file("services/esap-core")
 
