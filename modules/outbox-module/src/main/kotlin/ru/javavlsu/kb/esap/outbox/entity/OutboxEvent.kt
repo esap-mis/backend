@@ -8,12 +8,12 @@ import java.time.Instant
  * Copyright (c) 2026.
  */
 interface OutboxEvent {
-    val id: Long?
-    val eventType: String
-    val payload: String
+    var id: Long?
+    var eventType: String
+    var payload: String
     var status: OutboxStatus
     var retryCount: Int
     var availableAt: Instant
-    val createdAt: Instant
+    var createdAt: Instant
     var updatedAt: Instant
 }

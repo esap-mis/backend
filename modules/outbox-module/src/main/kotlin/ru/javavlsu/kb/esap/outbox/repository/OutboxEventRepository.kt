@@ -8,6 +8,7 @@ import ru.javavlsu.kb.esap.outbox.entity.OutboxEvent
  */
 interface OutboxEventRepository<T : OutboxEvent> {
     fun save(event: T): T
+    fun update(event: T): T
     fun findPending(): List<T>
 }
 

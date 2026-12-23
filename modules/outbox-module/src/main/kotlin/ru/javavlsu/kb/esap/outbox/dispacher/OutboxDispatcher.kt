@@ -16,14 +16,14 @@ import java.time.Instant
  * Copyright (c) 2026.
  */
 @Component
-class OutboxDispatcher<T: OutboxEvent>(
+class OutboxDispatcher(
     private val publisher: OutboxPublisher,
-    private val repository: OutboxEventRepository<T>,
+    private val repository: OutboxEventRepository<OutboxEvent>,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
     @Transactional
-    @Scheduled(fixedDelayString = $$"${app.outbox.poll-interval-ms:5000}")
+    @Scheduled(fixedDelayString = "\${outbox.poll-interval-ms:5000}")
     fun dispatch() {
         val events = repository.findPending()
         events.forEach { event ->
@@ -36,13 +36,13 @@ class OutboxDispatcher<T: OutboxEvent>(
         }
     }
 
-    private fun markAsSent(event: T) {
+    private fun markAsSent(event: OutboxEvent) {
         event.status = OutboxStatus.SENT
         event.updatedAt = Instant.now()
         repository.save(event)
     }
 
-    private fun markAsFailed(event: T, ex: Exception) {
+    private fun markAsFailed(event: OutboxEvent, ex: Exception) {
         val nextRetry = event.retryCount + 1
         val backoff = retryBackoff(nextRetry)
         event.retryCount = nextRetry

@@ -1,0 +1,5 @@
+outbox:
+  table:
+    name: undefined
+  poll-interval-ms: 5000
+  topic: outbox_events
