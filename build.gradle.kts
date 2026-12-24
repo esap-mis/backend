@@ -1,11 +1,11 @@
 import org.jetbrains.kotlin.gradle.plugin.KaptExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-import org.springframework.boot.gradle.tasks.bundling.BootJar
 
 plugins {
     java
     kotlin("jvm") version "2.4.21" apply false
     kotlin("plugin.spring") version "2.4.21" apply false
+    kotlin("plugin.jpa") version "2.4.21" apply false
     kotlin("kapt") version "2.4.21" apply false
     kotlin("plugin.lombok") version "2.4.21" apply false
     id("org.springframework.boot") version "4.2.0" apply false
@@ -27,6 +27,7 @@ subprojects {
     apply(plugin = "java")
     apply(plugin = "org.jetbrains.kotlin.jvm")
     apply(plugin = "org.jetbrains.kotlin.plugin.spring")
+    apply(plugin = "org.jetbrains.kotlin.plugin.jpa")
     apply(plugin = "org.jetbrains.kotlin.kapt")
     apply(plugin = "io.spring.dependency-management")
 
