@@ -32,6 +32,8 @@ data class OutboxProperties(
         @NotBlank
         val topic: String = "undefined",
         @NotNull
+        val timeoutMs: Long = 3,
+        @NotNull
         val partitionsCount: Int = 1,
         @NotNull
         val replicasCount: Int = 1

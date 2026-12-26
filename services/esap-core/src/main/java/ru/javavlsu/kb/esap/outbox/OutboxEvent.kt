@@ -1,4 +1,4 @@
-package ru.javavlsu.kb.esap.domain.core.outbox
+package ru.javavlsu.kb.esap.outbox
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity

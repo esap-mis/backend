@@ -37,18 +37,14 @@ class OutboxDispatcher(
 
         events.forEach { event ->
             try {
+                log.info("Publishing outbox event: id={}, type={}", event.id, event.eventType)
                 publisher.publish(event)
                 markAsSent(event)
-                log.info(
-                    "Outbox event published successfully: id={}, type={}, payloadLength={}",
-                    event.id, event.eventType, event.payload.length
-                )
+                log.info("Outbox event published: id={}, type={}", event.id, event.eventType)
             } catch (e: Exception) {
                 markAsFailed(event, e)
-                log.error(
-                    "Outbox event publish failed: id={}, type={}, retryCount={}",
-                    event.id, event.eventType, event.retryCount, e
-                )
+                log.warn("Outbox event publish failed: id={}, type={}, retryCount={}, nextRetryAt={}",
+                    event.id, event.eventType, event.retryCount, event.availableAt, e)
             }
         }
     }

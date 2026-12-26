@@ -1,7 +1,6 @@
-package ru.javavlsu.kb.esap.domain.core.outbox
+package ru.javavlsu.kb.esap.outbox
 
 import org.springframework.stereotype.Component
-import ru.javavlsu.kb.esap.outbox.entity.OutboxEvent
 import ru.javavlsu.kb.esap.outbox.entity.OutboxStatus
 import ru.javavlsu.kb.esap.outbox.factory.OutboxEventFactory
 import java.time.Instant
@@ -21,7 +20,7 @@ class OutboxEventFactory : OutboxEventFactory {
         availableAt: Instant,
         createdAt: Instant,
         updatedAt: Instant
-    ): OutboxEvent = OutboxEvent(
+    ): ru.javavlsu.kb.esap.outbox.OutboxEvent = OutboxEvent(
         id = id,
         eventType = eventType,
         payload = payload,

@@ -1,5 +1,6 @@
 package ru.javavlsu.kb.esap.outbox.publisher
 
+import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.kafka.core.KafkaTemplate
@@ -19,13 +20,19 @@ class KafkaOutboxPublisher(
     val properties: OutboxProperties,
     val kafkaTemplate: KafkaTemplate<String, String>,
 ) : OutboxPublisher {
+    private val log = LoggerFactory.getLogger(javaClass)
 
-    override fun publish(outboxEvent: OutboxEvent) {
+    override fun publish(event: OutboxEvent) {
         try {
             kafkaTemplate.send(
-                properties.kafka.topic, outboxEvent.eventType, outboxEvent.payload
-            ).get(3, TimeUnit.SECONDS)
+                properties.kafka.topic, event.eventType, event.payload
+            ).get(
+                properties.kafka.timeoutMs,
+                TimeUnit.SECONDS
+            )
+            log.debug("Kafka send succeeded: topic={}, key={}", properties.kafka.topic, event.eventType)
         } catch (ex: Exception) {
+            log.error("Kafka send failed: topic={}, key={}", properties.kafka.topic, event.eventType, ex)
             throw IllegalStateException("Kafka publish failed", ex)
         }
     }

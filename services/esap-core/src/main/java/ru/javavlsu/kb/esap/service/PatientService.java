@@ -10,15 +10,17 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.javavlsu.kb.esap.domain.core.entity.*;
 import ru.javavlsu.kb.esap.domain.JpaAllRepository;
-import ru.javavlsu.kb.esap.dto.*;
+import ru.javavlsu.kb.esap.domain.core.entity.*;
+import ru.javavlsu.kb.esap.dto.PatientDTO;
+import ru.javavlsu.kb.esap.dto.PatientStatisticsByAgeDTO;
+import ru.javavlsu.kb.esap.dto.PatientStatisticsByGenderDTO;
 import ru.javavlsu.kb.esap.dto.ScheduleResponseDTO.PatientResponseDTO;
+import ru.javavlsu.kb.esap.exception.NotFoundException;
 import ru.javavlsu.kb.esap.kafka.events.notifcations.NotificationEvent;
 import ru.javavlsu.kb.esap.kafka.events.notifcations.PatientCreatedEvent;
 import ru.javavlsu.kb.esap.mapper.PatientMapper;
-import ru.javavlsu.kb.esap.exception.NotFoundException;
-import ru.javavlsu.kb.esap.kafka.KafkaProducer;
+import ru.javavlsu.kb.esap.outbox.OutboxNotificationService;
 import ru.javavlsu.kb.esap.util.LoginPasswordGenerator;
 
 import java.time.LocalDateTime;
@@ -36,19 +38,19 @@ public class PatientService {
     private final Logger log = LoggerFactory.getLogger(PatientService.class);
     private final LoginPasswordGenerator lpg;
     private final PasswordEncoder passwordEncoder;
-    private final KafkaProducer kafkaProducer;
+    private final OutboxNotificationService outboxNotificationService;
     private final AppointmentService appointmentService;
 
     public static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
     public static final String APPOINTMENT_REMINDER_TITLE = "Напоминание о визите!";
     public static final String APPOINTMENT_REMINDER_BODY_TEMPLATE = "Уважаемый пациент, напоминаем вам о предстоящем визите в нашу поликлинику \"%s\". Дата и время визита: %s. По адресу: %s.";
 
-    public PatientService(JpaAllRepository jpaAllRepository, PatientMapper patientMapper, LoginPasswordGenerator lpg, PasswordEncoder passwordEncoder, KafkaProducer kafkaProducer, AppointmentService appointmentService) {
+    public PatientService(JpaAllRepository jpaAllRepository, PatientMapper patientMapper, LoginPasswordGenerator lpg, PasswordEncoder passwordEncoder, OutboxNotificationService outboxNotificationService, AppointmentService appointmentService) {
         this.patientMapper = patientMapper;
         this.jpaAllRepository = jpaAllRepository;
         this.lpg = lpg;
         this.passwordEncoder = passwordEncoder;
-        this.kafkaProducer = kafkaProducer;
+        this.outboxNotificationService = outboxNotificationService;
         this.appointmentService = appointmentService;
     }
 
@@ -96,7 +98,7 @@ public class PatientService {
         patient.setLogin(generatedLogin);
         jpaAllRepository.getPatientRepository().save(patient);
         patient.setPassword(generatedPassword);
-        kafkaProducer.sendPatientCreatedEvent(new PatientCreatedEvent(
+        outboxNotificationService.saveEventToOutbox(new PatientCreatedEvent(
                 patient.getEmail(),
                 patient.getFirstName(),
                 patient.getLogin(),
@@ -173,7 +175,7 @@ public class PatientService {
                                 formattedDateTime.format(FORMATTER),
                                 patient.getClinic().getAddress())
                 );
-                kafkaProducer.sendNotificationEvent(notificationEvent);
+                outboxNotificationService.saveEventToOutbox(notificationEvent);
             } else {
                 log.debug("Patient ID {} has no upcoming appointments", patient.getId());
             }

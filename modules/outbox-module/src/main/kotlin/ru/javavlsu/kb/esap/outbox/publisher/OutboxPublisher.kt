@@ -8,5 +8,5 @@ import ru.javavlsu.kb.esap.outbox.entity.OutboxEvent
  */
 interface OutboxPublisher {
 
-    fun publish(outboxEvent: OutboxEvent)
+    fun publish(event: OutboxEvent)
 }
