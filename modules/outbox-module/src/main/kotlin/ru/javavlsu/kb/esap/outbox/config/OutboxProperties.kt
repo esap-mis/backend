@@ -18,11 +18,22 @@ data class OutboxProperties(
     val table: OutboxTableProperties = OutboxTableProperties(),
     @NotNull
     val pollIntervalMs: Duration = Duration.ofMillis(5000),
-    @NotBlank
-    val topic: String = "undefined"
+    @Valid
+    val kafka: KafkaProperties = KafkaProperties()
 ) {
     data class OutboxTableProperties(
         @NotBlank
         val name: String = "undefined"
+    )
+
+    data class KafkaProperties(
+        @NotNull
+        val enabled: Boolean = false,
+        @NotBlank
+        val topic: String = "undefined",
+        @NotNull
+        val partitionsCount: Int = 1,
+        @NotNull
+        val replicasCount: Int = 1
     )
 }

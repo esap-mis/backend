@@ -1,5 +1,7 @@
 package ru.javavlsu.kb.esap.outbox.publisher
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.stereotype.Component
 import ru.javavlsu.kb.esap.outbox.config.OutboxProperties
@@ -11,6 +13,8 @@ import java.util.concurrent.TimeUnit
  * Copyright (c) 2026.
  */
 @Component
+@ConditionalOnProperty(name = ["outbox.kafka.enabled"], havingValue = "true")
+@ConditionalOnClass(KafkaTemplate::class)
 class KafkaOutboxPublisher(
     val properties: OutboxProperties,
     val kafkaTemplate: KafkaTemplate<String, String>,
@@ -19,7 +23,7 @@ class KafkaOutboxPublisher(
     override fun publish(outboxEvent: OutboxEvent) {
         try {
             kafkaTemplate.send(
-                properties.topic, outboxEvent.eventType, outboxEvent.payload
+                properties.kafka.topic, outboxEvent.eventType, outboxEvent.payload
             ).get(3, TimeUnit.SECONDS)
         } catch (ex: Exception) {
             throw IllegalStateException("Kafka publish failed", ex)

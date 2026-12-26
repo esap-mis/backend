@@ -2,4 +2,8 @@ outbox:
   table:
     name: undefined
   poll-interval-ms: 5000
-  topic: outbox_events
+  kafka:
+    enabled: false
+    topic: notifications
+    partitions-count: 1
+    replicas-count: 1
