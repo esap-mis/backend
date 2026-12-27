@@ -1,4 +1,19 @@
 rootProject.name = "backend"
 
-include(":esap-core")
-include(":notification-service")
+include(":modules:jpa-model-common")
+project(":modules:jpa-model-common").projectDir = file("modules/jpa-model-common")
+
+include(":modules:validator-module")
+project(":modules:validator-module").projectDir = file("modules/validator-module")
+
+include(":modules:kafka-events-common")
+project(":modules:kafka-events-common").projectDir = file("modules/kafka-events-common")
+
+include(":modules:logging-aspect")
+project(":modules:logging-aspect").projectDir = file("modules/logging-aspect")
+
+include(":services:esap-core")
+project(":services:esap-core").projectDir = file("services/esap-core")
+
+include(":services:notification-service")
+project(":services:notification-service").projectDir = file("services/notification-service")

@@ -10,10 +10,6 @@ data:
   # esap db
   esap_db: "esap"
   esap_db_url: "jdbc:postgresql://esap-db-service:5432/esap"
-  # notifications db
-  notifications_db: "notifications"
-  notifications_db_host: "notifications-db-service"
-  notifications_db_port: "27017"
   # kafka
   kafka_bootstrap_servers: "kafka-0.kafka-headless.default.svc.cluster.local:9092"
   mail_topic_name: "user.registered.welcome-email"
