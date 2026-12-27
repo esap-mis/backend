@@ -20,7 +20,7 @@ class OutboxEventFactory : OutboxEventFactory {
         availableAt: Instant,
         createdAt: Instant,
         updatedAt: Instant
-    ): ru.javavlsu.kb.esap.outbox.OutboxEvent = OutboxEvent(
+    ): OutboxEvent = OutboxEvent(
         id = id,
         eventType = eventType,
         payload = payload,
