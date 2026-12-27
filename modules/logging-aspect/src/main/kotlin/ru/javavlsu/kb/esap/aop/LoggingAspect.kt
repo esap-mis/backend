@@ -19,28 +19,28 @@ class LoggingAspect {
 
     private val log: Logger = LoggerFactory.getLogger(LoggingAspect::class.java)
 
-    @Around("execution(* ru.javavlsu.kb.esap.controller.*.*(..))")
+    @Around("execution(* ru.javavlsu.kb.esap.controller.*.*(..)) && !@annotation(org.springframework.scheduling.annotation.Scheduled)")
     @Throws(Throwable::class)
-    fun logControllerExecutionTime(joinPoint: ProceedingJoinPoint): Any {
+    fun logControllerExecutionTime(joinPoint: ProceedingJoinPoint): Any? {
         return logExecutionTime(Level.INFO, joinPoint)
     }
 
-    @Around("execution(* ru.javavlsu.kb.esap.service.*.*(..))")
+    @Around("execution(* ru.javavlsu.kb.esap.service.*.*(..)) && !@annotation(org.springframework.scheduling.annotation.Scheduled)")
     @Throws(Throwable::class)
-    fun logServiceExecutionTime(joinPoint: ProceedingJoinPoint): Any {
+    fun logServiceExecutionTime(joinPoint: ProceedingJoinPoint): Any? {
         if (!log.isDebugEnabled) return joinPoint.proceed()
         return logExecutionTime(Level.DEBUG, joinPoint)
     }
 
-    @Around("execution(* ru.javavlsu.kb.esap.repository.*.*(..))")
+    @Around("execution(* ru.javavlsu.kb.esap.repository.*.*(..)) && !@annotation(org.springframework.scheduling.annotation.Scheduled)")
     @Throws(Throwable::class)
-    fun logRepositoryExecutionTime(joinPoint: ProceedingJoinPoint): Any {
+    fun logRepositoryExecutionTime(joinPoint: ProceedingJoinPoint): Any? {
         if (!log.isDebugEnabled) return joinPoint.proceed()
         return logExecutionTime(Level.DEBUG, joinPoint)
     }
 
     @Throws(Throwable::class)
-    fun logExecutionTime(level: Level, joinPoint: ProceedingJoinPoint): Any {
+    fun logExecutionTime(level: Level, joinPoint: ProceedingJoinPoint): Any? {
         val stopWatch = StopWatch()
         val className: String = joinPoint.signature.declaringTypeName
         val methodName: String = joinPoint.signature.name
