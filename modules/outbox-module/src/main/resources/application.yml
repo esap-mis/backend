@@ -1,0 +1,10 @@
+outbox:
+  table:
+    name: undefined
+  poll-interval-ms: 5000
+  kafka:
+    enabled: false
+    topic: notifications
+    timeout-ms: 3
+    partitions-count: 1
+    replicas-count: 1

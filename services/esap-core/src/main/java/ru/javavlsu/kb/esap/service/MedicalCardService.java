@@ -9,8 +9,8 @@ import ru.javavlsu.kb.esap.domain.core.entity.MedicalCard;
 import ru.javavlsu.kb.esap.domain.core.entity.MedicalRecord;
 import ru.javavlsu.kb.esap.domain.core.entity.Patient;
 import ru.javavlsu.kb.esap.exception.NotFoundException;
-import ru.javavlsu.kb.esap.kafka.KafkaProducer;
 import ru.javavlsu.kb.esap.kafka.events.notifcations.NotificationEvent;
+import ru.javavlsu.kb.esap.outbox.OutboxNotificationService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,13 +21,13 @@ public class MedicalCardService {
     public static final String ADD_MEDICAL_RECORD_REMINDER_TITLE = "Время проверить медицинскую карту";
     public static final String ADD_MEDICAL_RECORD_REMINDER_BODY_TEMPLATE = "%s добавил новую запись в вашу медицинскую карту. Пожалуйста, проверьте результаты.";
     private final JpaAllRepository jpaAllRepository;
-    private final KafkaProducer kafkaProducer;
+    private final OutboxNotificationService outboxNotificationService;
 
     private static final String DEFAULT_ANALYSIS_RESULT = "Не готов";
 
-    public MedicalCardService(JpaAllRepository jpaAllRepository, KafkaProducer kafkaProducer) {
+    public MedicalCardService(JpaAllRepository jpaAllRepository, OutboxNotificationService outboxNotificationService) {
         this.jpaAllRepository = jpaAllRepository;
-        this.kafkaProducer = kafkaProducer;
+        this.outboxNotificationService = outboxNotificationService;
     }
 
     //TODO Убрать метод или заменить (используется только для соранения medicalRecord)
@@ -72,6 +72,6 @@ public class MedicalCardService {
                 String.format(ADD_MEDICAL_RECORD_REMINDER_BODY_TEMPLATE,
                         doctor.getFullName())
         );
-        kafkaProducer.sendNotificationEvent(notificationEvent);
+        outboxNotificationService.saveEventToOutbox(notificationEvent);
     }
 }

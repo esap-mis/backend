@@ -8,6 +8,7 @@ dependencies {
     implementation(project(":modules:jpa-model-common"))
     implementation(project(":modules:kafka-events-common"))
     implementation(project(":modules:logging-aspect"))
+    implementation(project(":modules:outbox-module"))
 
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
@@ -15,6 +16,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-kafka")
+    implementation("org.springframework.boot:spring-boot-starter-jackson")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.2")
     implementation("com.auth0:java-jwt:4.3.0")
 
