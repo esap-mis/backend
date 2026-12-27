@@ -31,7 +31,7 @@ services:
 #    image: esapmis/core:1.0.1
     build:
       context: ../backend/services/esap-core
-      dockerfile: /Dockerfile
+      dockerfile: /Dockerfile-native
     restart: "no"
     ports: ["8080:8080"]
     environment:

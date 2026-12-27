@@ -1,5 +1,6 @@
 plugins {
     id("org.springframework.boot")
+    id("org.graalvm.buildtools.native")
 }
 
 extra["gigachatVersion"] = "2.0.2"
