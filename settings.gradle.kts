@@ -20,3 +20,6 @@ project(":services:esap-core").projectDir = file("services/esap-core")
 
 include(":services:notification-service")
 project(":services:notification-service").projectDir = file("services/notification-service")
+
+include("services:api-gateway")
+project(":services:api-gateway").projectDir = file("services/api-gateway")

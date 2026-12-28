@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: esap-core-route
+              uri: lb://esap-core
+              predicates:
+                - Path=/api/clinic/**
+                - Path=/api/chat/**
+                - Path=/api/auth/**
+                - Path=/api/doctor/**
+                - Path=/api/medicalCard/**
+                - Path=/api/notification/**
+                - Path=/api/patient/**
+                - Path=/api/schedule/**
+              filters:
+                - StripPrefix=1
