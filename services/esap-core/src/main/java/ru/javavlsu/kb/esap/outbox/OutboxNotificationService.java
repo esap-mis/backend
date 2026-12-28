@@ -19,7 +19,7 @@ public class OutboxNotificationService {
 
     private final JsonMapper jsonMapper;
     private final OutboxProperties outboxProperties;
-    private final OutboxEventRepository outboxEventRepository;
+    private final OutboxEventRepository<OutboxEvent> outboxEventRepository;
 
     public void saveEventToOutbox(PatientCreatedEvent event) {
         final Instant now = Instant.now();
