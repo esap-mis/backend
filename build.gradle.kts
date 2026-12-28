@@ -36,8 +36,6 @@ subprojects {
         implementation(platform("org.springframework.ai:spring-ai-bom:${property("springAiVersion")}"))
         annotationProcessor(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
 
-        implementation("org.springframework.boot:spring-boot-starter-flyway")
-        implementation("org.flywaydb:flyway-database-postgresql")
         implementation("org.jetbrains.kotlin:kotlin-reflect")
 
         // Mapstruct
