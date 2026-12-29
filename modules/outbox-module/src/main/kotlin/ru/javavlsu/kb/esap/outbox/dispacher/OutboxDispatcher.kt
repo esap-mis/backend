@@ -19,7 +19,7 @@ import java.time.Instant
 @Component
 class OutboxDispatcher(
     private val publisher: OutboxPublisher,
-    private val repository: OutboxEventRepository<OutboxEvent>,
+    private val repository: OutboxEventRepository,
     private val transactionTemplate: TransactionTemplate
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
@@ -67,7 +67,7 @@ class OutboxDispatcher(
         repository.update(event)
         log.warn(
             "Outbox event marked as FAILED: id={}, type={}, retryCount={}, nextRetryAt={}",
-            event.id, event.eventType, nextRetry, event.availableAt
+            event.id, event.eventType, nextRetry, event.availableAt, ex
         )
     }
 
