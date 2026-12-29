@@ -1,3 +1,5 @@
+server.port: 8085
+
 spring:
   application:
     name: api-gateway
@@ -8,15 +10,13 @@ spring:
         webflux:
           routes:
             - id: esap-core-route
-              uri: lb://esap-core
+              uri: http://localhost:8080
               predicates:
-                - Path=/api/clinic/**
-                - Path=/api/chat/**
-                - Path=/api/auth/**
-                - Path=/api/doctor/**
-                - Path=/api/medicalCard/**
-                - Path=/api/notification/**
-                - Path=/api/patient/**
-                - Path=/api/schedule/**
-              filters:
-                - StripPrefix=1
+                - Path=/api/clinic/**,/api/chat/**,/api/auth/**,/api/doctor/**,/api/medicalCard/**,/api/notification/**,/api/patient/**,/api/schedule/**
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowed-origins: "http://localhost"
+                allowed-methods: "*"
+                allowed-headers: "*"
+                allow-credentials: true

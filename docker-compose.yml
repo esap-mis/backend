@@ -25,6 +25,8 @@ services:
       - ../frontend:/app
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8080
+    networks:
+      - kafka-net
 
   core:
     container_name: core
@@ -33,7 +35,7 @@ services:
       context: ../backend/services/esap-core
       dockerfile: /Dockerfile
     restart: "no"
-    ports: ["8080:8080"]
+#    ports: ["8082:8082"]
     environment:
       - SERVER_PORT=8080
       - SPRING_DATASOURCE_URL=jdbc:postgresql://esap-db:5432/esap
@@ -43,6 +45,22 @@ services:
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       - API_KEY=api_key
       # - SPRING_AI_OLLAMA_BASE_URL=http://ollama:11434
+    networks:
+      - kafka-net
+
+  api-gateway:
+    container_name: api-gateway
+    build:
+      context: ../backend/services/api-gateway
+      dockerfile: /Dockerfile
+    restart: "no"
+    ports: [ "8080:8080" ]
+    environment:
+      SERVER_PORT: 8080
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_0_URI: http://core
+      SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_0_PREDICATES_0: Path=/api/clinic/**,/api/chat/**,/api/auth/**,/api/doctor/**,/api/medicalCard/**,/api/notification/**,/api/patient/**,/api/schedule/**
+    depends_on:
+      - core
     networks:
       - kafka-net
 
@@ -136,7 +154,7 @@ services:
       context: ../backend/services/notification-service
       dockerfile: /Dockerfile
     restart: "no"
-    ports: [ "8083:8083" ]
+#    ports: [ "8083:8083" ]
     environment:
       - server.port=8083
       - SPRING_DATASOURCE_URL=jdbc:postgresql://esap-db:5432/esap
