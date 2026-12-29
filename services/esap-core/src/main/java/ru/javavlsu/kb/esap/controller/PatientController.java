@@ -24,7 +24,6 @@ import ru.javavlsu.kb.esap.util.UserUtils;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @RequestMapping("/api/patient")
 public class PatientController {
 

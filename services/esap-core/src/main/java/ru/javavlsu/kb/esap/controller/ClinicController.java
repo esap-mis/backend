@@ -10,7 +10,6 @@ import ru.javavlsu.kb.esap.service.ClinicService;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @RequestMapping("/api/clinic")
 public class ClinicController {
 

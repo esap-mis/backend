@@ -19,7 +19,6 @@ import ru.javavlsu.kb.esap.exception.ResponseMessageError;
 import ru.javavlsu.kb.esap.util.UserUtils;
 
 @RestController
-@CrossOrigin
 @RequestMapping("/api/medicalCard")
 public class MedicalCardController {
     private final MedicalCardService medicalCardService;

@@ -17,7 +17,6 @@ import java.time.LocalDateTime;
 
 @Slf4j
 @RestController
-@CrossOrigin
 @RequestMapping("/api/chat")
 public class ChatController {
     private final AgentService agentService;

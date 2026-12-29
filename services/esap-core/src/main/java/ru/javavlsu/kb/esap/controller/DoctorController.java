@@ -18,7 +18,6 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @RequestMapping("/api/doctor")
 public class DoctorController {
     private final DoctorService doctorService;
