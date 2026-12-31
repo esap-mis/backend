@@ -1,4 +1,3 @@
--- V9__create_outbox_events.sql
 CREATE TABLE outbox_events
 (
     id           bigserial primary key,
