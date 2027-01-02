@@ -64,4 +64,8 @@ subprojects {
     tasks.withType<Test> {
         useJUnitPlatform()
     }
+
+    tasks.register("prepareKotlinBuildScriptModel") {
+        dependsOn(rootProject.tasks.named("prepareKotlinBuildScriptModel"))
+    }
 }

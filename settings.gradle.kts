@@ -23,3 +23,6 @@ project(":services:notification-service").projectDir = file("services/notificati
 
 include("services:api-gateway")
 project(":services:api-gateway").projectDir = file("services/api-gateway")
+
+include("services:auth-service")
+project(":services:auth-service").projectDir = file("services/auth-service")
