@@ -32,7 +32,7 @@ services:
     container_name: core
 #    image: esapmis/core:1.0.1
     build:
-      context: ../backend/services/esap-core
+      context: ../backend
       dockerfile: /Dockerfile
     restart: "no"
 #    ports: ["8082:8082"]
@@ -51,7 +51,7 @@ services:
   api-gateway:
     container_name: api-gateway
     build:
-      context: ../backend/services/api-gateway
+      context: ../backend
       dockerfile: /Dockerfile
     restart: "no"
     ports: [ "8080:8080" ]
@@ -151,7 +151,7 @@ services:
   notification-service:
     container_name: notification-service
     build:
-      context: ../backend/services/notification-service
+      context: ../backend
       dockerfile: /Dockerfile
     restart: "no"
 #    ports: [ "8083:8083" ]
